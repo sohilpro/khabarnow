@@ -39,5 +39,10 @@ export function formatPersianDate(
 ): string {
   return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
     dateStyle: style,
+    timeZone: "Asia/Tehran",
   }).format(date);
+}
+
+export function formatPersianNumber(value: number): string {
+  return new Intl.NumberFormat("fa-IR").format(value);
 }

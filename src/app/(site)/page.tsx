@@ -1,31 +1,65 @@
-import Link from "next/link";
-import { getLatestArticles } from "@/db/queries";
-import { formatPersianDate, toPersianDigits } from "@/lib/persian";
+import { Suspense } from "react";
+import { CategorySection } from "@/components/news/category-section";
+import { HeroSection } from "@/components/news/hero-section";
+import { LatestSection } from "@/components/news/latest-section";
+import { NewsletterSection } from "@/components/news/newsletter-section";
+import { SidebarSection } from "@/components/news/sidebar-section";
+import {
+  CategorySkeleton,
+  GridSkeleton,
+  HeroSkeleton,
+  SidebarSkeleton,
+} from "@/components/news/skeletons";
+import { VideoSection } from "@/components/news/video-section";
+import { Container } from "@/components/shared/container";
 
-export default async function HomePage() {
-  const latest = await getLatestArticles(8);
+const homeCategories = ["economy", "tech", "sports", "culture"] as const;
 
+export default function HomePage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="mb-2 text-3xl font-extrabold">
-        فاز ۳ آماده است: {toPersianDigits(latest.length)} خبر از دیتابیس
-      </h1>
-      <p className="mb-8 text-muted-foreground">
-        این صفحه موقت است و در فاز بعد جایگزین می‌شود.
-      </p>
-      <ul className="divide-y rounded-xl border bg-card">
-        {latest.map((a) => (
-          <li key={a.id} className="flex items-center justify-between gap-4 p-4">
-            <Link href={`/news/${a.slug}`} className="font-medium hover:text-primary">
-              {a.title}
-            </Link>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {a.category.title}
-              {a.publishedAt ? ` · ${formatPersianDate(a.publishedAt)}` : ""}
-            </span>
-          </li>
+    <div className="pb-20">
+      <Container className="pt-6 lg:pt-8">
+        <Suspense fallback={<HeroSkeleton />}>
+          <HeroSection />
+        </Suspense>
+      </Container>
+
+      <Container className="mt-14 grid gap-10 lg:grid-cols-[1fr_340px]">
+        <Suspense fallback={<GridSkeleton />}>
+          <LatestSection />
+        </Suspense>
+        <aside aria-label="سایدبار">
+          <Suspense fallback={<SidebarSkeleton />}>
+            <SidebarSection />
+          </Suspense>
+        </aside>
+      </Container>
+
+      <Container className="mt-16 flex flex-col gap-16">
+        {homeCategories.slice(0, 2).map((slug) => (
+          <Suspense key={slug} fallback={<CategorySkeleton />}>
+            <CategorySection slug={slug} />
+          </Suspense>
         ))}
-      </ul>
+      </Container>
+
+      <div className="mt-20">
+        <Suspense fallback={<div className="h-96 bg-zinc-950" />}>
+          <VideoSection />
+        </Suspense>
+      </div>
+
+      <Container className="mt-16 flex flex-col gap-16">
+        {homeCategories.slice(2).map((slug) => (
+          <Suspense key={slug} fallback={<CategorySkeleton />}>
+            <CategorySection slug={slug} />
+          </Suspense>
+        ))}
+      </Container>
+
+      <div className="mt-20">
+        <NewsletterSection />
+      </div>
     </div>
   );
 }
