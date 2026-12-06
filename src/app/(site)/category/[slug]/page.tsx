@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { CategoryListing } from "@/components/news/listings";
+import { siteConfig } from "@/config/site";
+import { getCategoryBySlug } from "@/db/queries";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return siteConfig.categories.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const category = await getCategoryBySlug(slug);
+  if (!category) return { title: "دسته‌بندی پیدا نشد", robots: { index: false } };
+  return {
+    title: `اخبار ${category.title}`,
+    description: category.description || undefined,
+    alternates: { canonical: `/category/${slug}` },
+  };
+}
+
+export default async function CategoryPage({ params }: Props) {
+  const { slug } = await params;
+  return <CategoryListing slug={slug} page={1} />;
+}

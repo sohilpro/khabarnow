@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, ne } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./index";
 import { articleTags, articles, authors, categories, tags } from "./schema";
@@ -106,6 +106,8 @@ export async function getArticleBySlug(slug: string) {
       ...card,
       content: articles.content,
       authorBio: authors.bio,
+      categoryId: articles.categoryId,
+      updatedAt: articles.updatedAt,
     })
     .from(articles)
     .innerJoin(categories, eq(articles.categoryId, categories.id))
@@ -122,4 +124,121 @@ export async function getArticleBySlug(slug: string) {
     .where(eq(articleTags.articleId, row.id));
 
   return { ...row, tags: articleTagRows };
+}
+
+export async function countPublished() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+  const [r] = await db.select({ value: count() }).from(articles).where(published);
+  return r?.value ?? 0;
+}
+
+export async function countByCategory(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+  const [r] = await db
+    .select({ value: count() })
+    .from(articles)
+    .innerJoin(categories, eq(articles.categoryId, categories.id))
+    .where(and(published, eq(categories.slug, slug)));
+  return r?.value ?? 0;
+}
+
+export async function countByTag(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+  const [r] = await db
+    .select({ value: count() })
+    .from(articleTags)
+    .innerJoin(articles, eq(articleTags.articleId, articles.id))
+    .innerJoin(tags, eq(articleTags.tagId, tags.id))
+    .where(and(published, eq(tags.slug, slug)));
+  return r?.value ?? 0;
+}
+
+export async function getCategoryBySlug(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("categories");
+  const [row] = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.slug, slug))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function getTagBySlug(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("tags");
+  const [row] = await db.select().from(tags).where(eq(tags.slug, slug)).limit(1);
+  return row ?? null;
+}
+
+export async function getAllTags() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("tags");
+  return db.select().from(tags).orderBy(tags.title);
+}
+
+export async function getArticlesByTag(slug: string, limit = 12, offset = 0) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+  return baseQuery()
+    .innerJoin(articleTags, eq(articleTags.articleId, articles.id))
+    .innerJoin(tags, eq(articleTags.tagId, tags.id))
+    .where(and(published, eq(tags.slug, slug)))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getRelatedArticles(
+  articleId: number,
+  categoryId: number,
+  limit = 3,
+) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+  return baseQuery()
+    .where(
+      and(
+        published,
+        eq(articles.categoryId, categoryId),
+        ne(articles.id, articleId),
+      ),
+    )
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+}
+
+export async function getSitemapArticles() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("articles");
+  return db
+    .select({
+      slug: articles.slug,
+      updatedAt: articles.updatedAt,
+      publishedAt: articles.publishedAt,
+    })
+    .from(articles)
+    .where(published)
+    .orderBy(desc(articles.publishedAt));
+}
+
+/** برای generateStaticParams (هنگام build؛ بدون کش) */
+export async function getAllPublishedSlugs() {
+  return db
+    .select({ slug: articles.slug })
+    .from(articles)
+    .where(published)
+    .limit(500);
 }
