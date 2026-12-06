@@ -1,10 +1,12 @@
+import { Suspense } from "react";
 import { PasswordForm } from "@/components/admin/password-form";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getAdminAccount } from "@/db/admin-queries";
 import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "تنظیمات" };
 
-export default async function SettingsPage() {
+async function SettingsContent() {
   const session = await requireAdmin();
   const account = await getAdminAccount(session.adminId);
 
@@ -28,5 +30,13 @@ export default async function SettingsPage() {
 
       <PasswordForm />
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+      <SettingsContent />
+    </Suspense>
   );
 }

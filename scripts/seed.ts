@@ -51,6 +51,7 @@ async function main() {
   await runMigrations();
   writeCovers();
 
+  await db.delete(s.comments);
   await db.delete(s.articleTags);
   await db.delete(s.articles);
   await db.delete(s.tags);

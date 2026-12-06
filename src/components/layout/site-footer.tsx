@@ -6,6 +6,7 @@ import { PersianYear } from "@/components/shared/persian-date";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/site";
 import { getCategories } from "@/db/queries";
+import { InstallButton } from "@/components/layout/install-button";
 
 const usefulLinks = [
   { href: "/about", title: "درباره ما" },
@@ -17,7 +18,7 @@ const usefulLinks = [
 export async function SiteFooter() {
   const categories = await getCategories();
   return (
-    <footer className="mt-20 border-t bg-card/40">
+    <footer data-site-chrome className="mt-20 border-t bg-card/40">
       <Container className="grid gap-10 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
           <Logo />
@@ -39,6 +40,7 @@ export async function SiteFooter() {
             >
               <Mail className="size-4" />
             </Link>
+            <InstallButton />
           </div>
         </div>
 

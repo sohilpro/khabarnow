@@ -11,11 +11,12 @@ import { SearchForm } from "@/components/layout/search-form";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { getCategories } from "@/db/queries";
 import { buildNavLinks } from "@/lib/nav";
+import { BookmarksLink } from "@/components/layout/bookmarks-link";
 
 export async function SiteHeader() {
   const links = buildNavLinks(await getCategories());
   return (
-    <header>
+    <header data-site-chrome className="contents">
       <div className="hidden border-b bg-muted/40 text-xs text-muted-foreground md:block">
         <Container className="flex h-9 items-center justify-between">
           <Suspense fallback={null}>
@@ -60,6 +61,7 @@ export async function SiteHeader() {
                 <Search className="size-5" />
               </Link>
             </Button>
+            <BookmarksLink />
             <ThemeToggle />
           </div>
         </Container>

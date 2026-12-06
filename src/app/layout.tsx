@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { Direction } from "radix-ui";
 import "./globals.css";
 import localFont from "next/font/local";
+import { PwaRegister } from "@/components/shared/pwa-register";
 
 const vazirmatn = localFont({
   src: "./fonts/Vazirmatn-Variable.woff2",
@@ -27,6 +28,12 @@ export const metadata: Metadata = {
     description: siteConfig.description,
   },
   alternates: { types: { "application/rss+xml": "/rss.xml" } },
+  icons: { apple: "/pwa-icon?size=180" },
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.name,
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
@@ -55,6 +62,7 @@ export default function RootLayout({
         >
           <Direction.Provider dir="rtl">{children}</Direction.Provider>
         </ThemeProvider>
+        <PwaRegister />
       </body>
     </html>
   );

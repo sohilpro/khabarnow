@@ -1,6 +1,6 @@
 import { and, count, desc, eq, like, sql } from "drizzle-orm";
 import { db } from "./index";
-import { admins, articleTags, articles, authors, categories, subscribers, tags } from "./schema";
+import { admins, articleTags, articles, authors, categories, comments, subscribers, tags } from "./schema";
 import { normalizePersian } from "../lib/persian";
 
 export async function getDashboardData() {
@@ -191,4 +191,47 @@ export async function getAdminAccount(id: number) {
     .where(eq(admins.id, id))
     .limit(1);
   return row ?? null;
+}
+
+export async function countPendingComments() {
+  const [r] = await db
+    .select({ value: count() })
+    .from(comments)
+    .where(eq(comments.status, "pending"));
+  return r?.value ?? 0;
+}
+
+export async function listAdminComments({
+  status,
+  page,
+  pageSize = 20,
+}: {
+  status?: string;
+  page: number;
+  pageSize?: number;
+}) {
+  const where =
+    status === "pending" || status === "approved" || status === "rejected"
+      ? eq(comments.status, status)
+      : undefined;
+
+  const rows = await db
+    .select({
+      id: comments.id,
+      name: comments.name,
+      body: comments.body,
+      status: comments.status,
+      createdAt: comments.createdAt,
+      articleTitle: articles.title,
+      articleSlug: articles.slug,
+    })
+    .from(comments)
+    .innerJoin(articles, eq(comments.articleId, articles.id))
+    .where(where)
+    .orderBy(desc(comments.createdAt), desc(comments.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const [t] = await db.select({ value: count() }).from(comments).where(where);
+  return { rows, total: t?.value ?? 0, pageSize };
 }

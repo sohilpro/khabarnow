@@ -7,9 +7,11 @@ import { Button } from "@/components/ui/button";
 
 export function AdminShell({
   name,
+  pending,
   children,
 }: {
   name: string;
+  pending: number;
   children: React.ReactNode;
 }) {
   return (
@@ -21,7 +23,7 @@ export function AdminShell({
             مدیریت
           </span>
         </div>
-        <AdminNav />
+        <AdminNav pending={pending} />
         <div className="hidden flex-1 lg:block" />
         <div className="hidden flex-col gap-2 border-t p-4 lg:flex">
           <p className="truncate px-1 text-sm font-bold">{name}</p>
@@ -31,7 +33,12 @@ export function AdminShell({
             </Link>
           </Button>
           <form action={logoutAction}>
-            <Button type="submit" variant="ghost" size="sm" className="w-full justify-start text-destructive hover:text-destructive">
+            <Button
+              type="submit"
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start text-destructive hover:text-destructive"
+            >
               <LogOut className="size-4" /> خروج
             </Button>
           </form>
@@ -42,7 +49,12 @@ export function AdminShell({
         <div className="flex items-center justify-between border-b bg-card px-4 py-2 lg:hidden">
           <span className="text-sm font-bold">{name}</span>
           <form action={logoutAction}>
-            <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+            <Button
+              type="submit"
+              variant="ghost"
+              size="sm"
+              className="text-destructive"
+            >
               <LogOut className="size-4" /> خروج
             </Button>
           </form>

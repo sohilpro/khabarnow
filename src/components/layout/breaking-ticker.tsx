@@ -9,7 +9,7 @@ export function BreakingTicker({ items }: { items: TickerItem[] }) {
   const loop = [...items, ...items];
 
   return (
-    <section aria-label="اخبار فوری" className="border-b bg-card/50">
+    <section data-site-chrome aria-label="اخبار فوری" className="border-b bg-card/50">
       <Container className="flex items-center gap-3 py-2">
         <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
           <Zap className="size-3.5" aria-hidden />

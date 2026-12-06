@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Calendar, Clock, Eye, User } from "lucide-react";
 import { ArticleCard, CategoryBadge } from "@/components/news/article-card";
+import { BookmarkButton } from "@/components/news/bookmark-button";
+import { CommentsSection } from "@/components/news/comments-section";
+import { ReaderControls } from "@/components/news/reader-controls";
+import { ReadingProgress } from "@/components/news/reading-progress";
 import { SectionHeading } from "@/components/news/section-heading";
 import { ShareButtons } from "@/components/news/share-buttons";
+import { ViewCounter } from "@/components/news/view-counter";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Container } from "@/components/shared/container";
 import { JsonLd } from "@/components/shared/json-ld";
+import { WithParams } from "@/components/shared/with-params";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/site";
-import { WithParams } from "@/components/shared/with-params";
 import {
   getAllPublishedSlugs,
   getArticleBySlug,
@@ -86,8 +92,11 @@ async function ArticleContent({ slug }: { slug: string }) {
   return (
     <>
       <JsonLd data={jsonLd} />
+      <ReadingProgress targetId="article-body" />
+      <ViewCounter slug={article.slug} />
+
       <article>
-        <Container className="max-w-4xl pt-6 lg:pt-10">
+        <Container className="reader-narrow max-w-4xl pt-6 lg:pt-10">
           <Breadcrumbs
             items={[
               { title: article.category.title, href: `/category/${article.category.slug}` },
@@ -124,6 +133,11 @@ async function ArticleContent({ slug }: { slug: string }) {
                 {formatPersianNumber(article.views)} بازدید
               </span>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <BookmarkButton slug={article.slug} />
+              <ReaderControls />
+            </div>
           </header>
 
           {article.coverImage && (
@@ -140,6 +154,7 @@ async function ArticleContent({ slug }: { slug: string }) {
           )}
 
           <div
+            id="article-body"
             className="article-body mt-10"
             dangerouslySetInnerHTML={{ __html: article.content }}
           />
@@ -162,7 +177,7 @@ async function ArticleContent({ slug }: { slug: string }) {
           <Separator className="my-8" />
           <ShareButtons url={url} title={article.title} />
 
-          <div className="mt-8 flex items-center gap-4 rounded-2xl border bg-card p-5">
+          <div className="reader-hide mt-8 flex items-center gap-4 rounded-2xl border bg-card p-5">
             <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary/10 text-xl font-black text-primary">
               {article.author.name.charAt(0)}
             </span>
@@ -171,11 +186,15 @@ async function ArticleContent({ slug }: { slug: string }) {
               <p className="mt-1 text-sm text-muted-foreground">{article.authorBio}</p>
             </div>
           </div>
+
+          <Suspense fallback={null}>
+            <CommentsSection articleId={article.id} />
+          </Suspense>
         </Container>
       </article>
 
       {related.length > 0 && (
-        <Container className="mt-16">
+        <Container className="reader-hide mt-16">
           <SectionHeading title="خبرهای مرتبط" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((a) => (

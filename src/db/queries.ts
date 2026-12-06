@@ -2,9 +2,9 @@ import { and, count, desc, eq, ne } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./index";
 import { safeDecode } from "../lib/slug";
-import { articleTags, articles, authors, categories, tags } from "./schema";
+import { articleTags, articles, authors, categories, comments, tags } from "./schema";
 
-const card = {
+export const card = {
   id: articles.id,
   slug: articles.slug,
   title: articles.title,
@@ -20,9 +20,9 @@ const card = {
   author: { slug: authors.slug, name: authors.name },
 };
 
-const published = eq(articles.status, "published");
+export const published = eq(articles.status, "published");
 
-function baseQuery() {
+export function baseQuery() {
   return db
     .select(card)
     .from(articles)
@@ -258,4 +258,21 @@ export async function getHomeCategories(limit = 4) {
     .where(eq(categories.showOnHome, true))
     .orderBy(categories.sortOrder)
     .limit(limit);
+}
+
+export async function getApprovedComments(articleId: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(`comments:${articleId}`);
+  return db
+    .select({
+      id: comments.id,
+      name: comments.name,
+      body: comments.body,
+      createdAt: comments.createdAt,
+    })
+    .from(comments)
+    .where(and(eq(comments.articleId, articleId), eq(comments.status, "approved")))
+    .orderBy(desc(comments.createdAt), desc(comments.id))
+    .limit(100);
 }
