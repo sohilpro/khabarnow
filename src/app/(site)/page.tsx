@@ -1,26 +1,31 @@
-import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { PersianDate } from "@/components/shared/persian-date";
-import { siteConfig } from "@/config/site";
+import Link from "next/link";
+import { getLatestArticles } from "@/db/queries";
+import { formatPersianDate, toPersianDigits } from "@/lib/persian";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const latest = await getLatestArticles(8);
+
   return (
-    <div className="mx-auto flex min-h-[120vh] max-w-3xl flex-col items-center justify-center gap-6 px-4 text-center">
-      <Badge>فاز ۲ با موفقیت اجرا شد</Badge>
-      <h1 className="text-5xl font-extrabold tracking-tight">
-        {siteConfig.name}
+    <div className="mx-auto max-w-3xl px-4 py-12">
+      <h1 className="mb-2 text-3xl font-extrabold">
+        فاز ۳ آماده است: {toPersianDigits(latest.length)} خبر از دیتابیس
       </h1>
-      <p className="text-lg text-muted-foreground">{siteConfig.tagline}</p>
-      <div className="flex gap-3">
-        <Button>شروع کنیم</Button>
-        <Button variant="outline">مشاهده اخبار</Button>
-      </div>
-      <p className="min-h-5 text-sm text-muted-foreground">
-        <Suspense fallback={null}>
-          <PersianDate />
-        </Suspense>
+      <p className="mb-8 text-muted-foreground">
+        این صفحه موقت است و در فاز بعد جایگزین می‌شود.
       </p>
+      <ul className="divide-y rounded-xl border bg-card">
+        {latest.map((a) => (
+          <li key={a.id} className="flex items-center justify-between gap-4 p-4">
+            <Link href={`/news/${a.slug}`} className="font-medium hover:text-primary">
+              {a.title}
+            </Link>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {a.category.title}
+              {a.publishedAt ? ` · ${formatPersianDate(a.publishedAt)}` : ""}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@libsql/client", "libsql"],
   /* config options here */
   experimental: {
     agentFeedback: true,

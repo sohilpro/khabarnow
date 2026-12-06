@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { siteConfig } from "@/config/site";
 import { Direction } from "radix-ui";
 import "./globals.css";
+import localFont from "next/font/local";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic", "latin"],
+const vazirmatn = localFont({
+  src: "./fonts/Vazirmatn-Variable.woff2",
   variable: "--font-vazirmatn",
   display: "swap",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {

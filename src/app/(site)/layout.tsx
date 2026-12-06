@@ -1,11 +1,17 @@
 import { BreakingTicker } from "@/components/layout/breaking-ticker";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { placeholderHeadlines } from "@/config/placeholder";
+import { getBreakingHeadlines } from "@/db/queries";
 
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const headlines = await getBreakingHeadlines(8);
+  const items = headlines.map((h) => ({
+    title: h.title,
+    href: `/news/${h.slug}`,
+  }));
+
   return (
     <>
       <a
@@ -15,7 +21,7 @@ export default function SiteLayout({
         پرش به محتوای اصلی
       </a>
       <SiteHeader />
-      <BreakingTicker items={placeholderHeadlines} />
+      <BreakingTicker items={items} />
       <main id="main">{children}</main>
       <SiteFooter />
     </>
