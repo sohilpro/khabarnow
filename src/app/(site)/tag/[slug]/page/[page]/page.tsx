@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { TagListing } from "@/components/news/listings";
+import { WithParams } from "@/components/shared/with-params";
 import { getTagBySlug } from "@/db/queries";
 import { parsePage } from "@/lib/pagination";
 import { toPersianDigits } from "@/lib/persian";
@@ -18,10 +19,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function TagPagedPage({ params }: Props) {
-  const { slug, page } = await params;
+function PagedContent({ slug, page }: { slug: string; page: string }) {
   const n = parsePage(page);
   if (!n) notFound();
   if (n === 1) permanentRedirect(`/tag/${slug}`);
   return <TagListing slug={slug} page={n} />;
+}
+
+export default function TagPagedPage({ params }: Props) {
+  return (
+    <WithParams params={params}>
+      {({ slug, page }) => <PagedContent slug={slug} page={page} />}
+    </WithParams>
+  );
 }

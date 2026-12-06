@@ -1,24 +1,35 @@
 import type { Metadata } from "next";
 import { LiveSearch } from "@/components/news/live-search";
 import { Container } from "@/components/shared/container";
+import { WithParams } from "@/components/shared/with-params";
 
 export const metadata: Metadata = {
   title: "جستجو",
   robots: { index: false, follow: true },
 };
 
-export default async function SearchPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string | string[] }>;
-}) {
-  const { q } = await searchParams;
-  const initial = (Array.isArray(q) ? q[0] : q) ?? "";
+type SearchParams = { q?: string | string[] };
+
+function SearchContent({ q }: SearchParams) {
+  const raw = Array.isArray(q) ? q[0] : q;
+  const initial = (raw ?? "").slice(0, 80);
 
   return (
     <Container className="max-w-3xl py-10 lg:py-14">
       <h1 className="mb-6 text-3xl font-black">جستجو در اخبار</h1>
-      <LiveSearch initialQuery={initial.slice(0, 80)} />
+      <LiveSearch initialQuery={initial} />
     </Container>
+  );
+}
+
+export default function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  return (
+    <WithParams params={searchParams}>
+      {({ q }) => <SearchContent q={q} />}
+    </WithParams>
   );
 }

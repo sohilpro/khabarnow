@@ -11,6 +11,7 @@ import { Container } from "@/components/shared/container";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/site";
+import { WithParams } from "@/components/shared/with-params";
 import {
   getAllPublishedSlugs,
   getArticleBySlug,
@@ -55,8 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ArticlePage({ params }: Props) {
-  const { slug } = await params;
+async function ArticleContent({ slug }: { slug: string }) {
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
@@ -185,5 +185,13 @@ export default async function ArticlePage({ params }: Props) {
         </Container>
       )}
     </>
+  );
+}
+
+export default function ArticlePage({ params }: Props) {
+  return (
+    <WithParams params={params}>
+      {({ slug }) => <ArticleContent slug={slug} />}
+    </WithParams>
   );
 }

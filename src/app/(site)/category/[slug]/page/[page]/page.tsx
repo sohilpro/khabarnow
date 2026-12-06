@@ -4,6 +4,7 @@ import { CategoryListing } from "@/components/news/listings";
 import { getCategoryBySlug } from "@/db/queries";
 import { parsePage } from "@/lib/pagination";
 import { toPersianDigits } from "@/lib/persian";
+import { WithParams } from "@/components/shared/with-params";
 
 type Props = { params: Promise<{ slug: string; page: string }> };
 
@@ -18,10 +19,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CategoryPagedPage({ params }: Props) {
-  const { slug, page } = await params;
+function PagedContent({ slug, page }: { slug: string; page: string }) {
   const n = parsePage(page);
   if (!n) notFound();
   if (n === 1) permanentRedirect(`/category/${slug}`);
   return <CategoryListing slug={slug} page={n} />;
+}
+
+export default function CategoryPagedPage({ params }: Props) {
+  return (
+    <WithParams params={params}>
+      {({ slug, page }) => <PagedContent slug={slug} page={page} />}
+    </WithParams>
+  );
 }

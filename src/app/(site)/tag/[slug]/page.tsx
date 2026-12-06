@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TagListing } from "@/components/news/listings";
 import { getTagBySlug } from "@/db/queries";
+import { WithParams } from "@/components/shared/with-params";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,7 +15,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function TagPage({ params }: Props) {
-  const { slug } = await params;
-  return <TagListing slug={slug} page={1} />;
+export default function TagPage({ params }: Props) {
+  return (
+    <WithParams params={params}>
+      {({ slug }) => <TagListing slug={slug} page={1} />}
+    </WithParams>
+  );
 }

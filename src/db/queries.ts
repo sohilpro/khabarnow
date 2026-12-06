@@ -1,6 +1,7 @@
 import { and, count, desc, eq, ne } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./index";
+import { safeDecode } from "../lib/slug";
 import { articleTags, articles, authors, categories, tags } from "./schema";
 
 const card = {
@@ -99,6 +100,7 @@ export async function getArticlesByCategory(
 export async function getArticleBySlug(slug: string) {
   "use cache";
   cacheLife("minutes");
+  slug = safeDecode(slug);
   cacheTag("articles", `article:${slug}`);
 
   const [row] = await db
@@ -150,6 +152,7 @@ export async function countByTag(slug: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag("articles");
+  slug = safeDecode(slug);
   const [r] = await db
     .select({ value: count() })
     .from(articleTags)
@@ -175,6 +178,7 @@ export async function getTagBySlug(slug: string) {
   "use cache";
   cacheLife("hours");
   cacheTag("tags");
+  slug = safeDecode(slug);
   const [row] = await db.select().from(tags).where(eq(tags.slug, slug)).limit(1);
   return row ?? null;
 }
@@ -190,6 +194,7 @@ export async function getArticlesByTag(slug: string, limit = 12, offset = 0) {
   "use cache";
   cacheLife("minutes");
   cacheTag("articles");
+  slug = safeDecode(slug);
   return baseQuery()
     .innerJoin(articleTags, eq(articleTags.articleId, articles.id))
     .innerJoin(tags, eq(articleTags.tagId, tags.id))

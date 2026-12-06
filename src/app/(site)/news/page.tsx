@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NewsListing } from "@/components/news/listings";
+import { WithParams } from "@/components/shared/with-params";
 
 export const metadata: Metadata = {
   title: "آخرین اخبار",

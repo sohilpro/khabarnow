@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Container } from "@/components/shared/container";
 import { staticPages } from "@/config/static-pages";
+import { WithParams } from "@/components/shared/with-params";
 
 type Props = { params: Promise<{ pageSlug: string }> };
 
@@ -20,8 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function StaticPage({ params }: Props) {
-  const page = staticPages[(await params).pageSlug];
+function StaticContent({ pageSlug }: { pageSlug: string }) {
+  const page = staticPages[pageSlug];
   if (!page) notFound();
 
   return (
@@ -34,5 +35,13 @@ export default async function StaticPage({ params }: Props) {
         ))}
       </div>
     </Container>
+  );
+}
+
+export default function StaticPage({ params }: Props) {
+  return (
+    <WithParams params={params}>
+      {({ pageSlug }) => <StaticContent pageSlug={pageSlug} />}
+    </WithParams>
   );
 }

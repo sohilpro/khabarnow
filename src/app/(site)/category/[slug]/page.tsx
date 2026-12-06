@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CategoryListing } from "@/components/news/listings";
 import { siteConfig } from "@/config/site";
 import { getCategoryBySlug } from "@/db/queries";
+import { WithParams } from "@/components/shared/with-params";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,7 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CategoryPage({ params }: Props) {
-  const { slug } = await params;
-  return <CategoryListing slug={slug} page={1} />;
+export default function CategoryPage({ params }: Props) {
+  return (
+    <WithParams params={params}>
+      {({ slug }) => <CategoryListing slug={slug} page={1} />}
+    </WithParams>
+  );
 }
