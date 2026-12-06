@@ -1,16 +1,19 @@
 import type { MetadataRoute } from "next";
 import { staticPages } from "@/config/static-pages";
-import { siteConfig } from "@/config/site";
-import { getAllTags, getSitemapArticles } from "@/db/queries";
+import { getAllTags, getCategories, getSitemapArticles } from "@/db/queries";
 import { absoluteUrl } from "@/lib/url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, tags] = await Promise.all([getSitemapArticles(), getAllTags()]);
+  const [articles, tags, categories] = await Promise.all([
+    getSitemapArticles(),
+    getAllTags(),
+    getCategories(),
+  ]);
 
   return [
     { url: absoluteUrl("/"), changeFrequency: "hourly", priority: 1 },
     { url: absoluteUrl("/news"), changeFrequency: "hourly", priority: 0.9 },
-    ...siteConfig.categories.map((c) => ({
+    ...categories.map((c) => ({
       url: absoluteUrl(`/category/${c.slug}`),
       changeFrequency: "hourly" as const,
       priority: 0.8,

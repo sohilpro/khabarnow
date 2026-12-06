@@ -12,8 +12,22 @@ import {
 } from "@/components/news/skeletons";
 import { VideoSection } from "@/components/news/video-section";
 import { Container } from "@/components/shared/container";
+import { getHomeCategories } from "@/db/queries";
 
-const homeCategories = ["economy", "tech", "sports", "culture"] as const;
+async function HomeCategoryBlocks({ part }: { part: "first" | "second" }) {
+  const categories = await getHomeCategories(4);
+  const chosen = part === "first" ? categories.slice(0, 2) : categories.slice(2);
+
+  return (
+    <>
+      {chosen.map((c) => (
+        <Suspense key={c.slug} fallback={<CategorySkeleton />}>
+          <CategorySection slug={c.slug} />
+        </Suspense>
+      ))}
+    </>
+  );
+}
 
 export default function HomePage() {
   return (
@@ -36,11 +50,9 @@ export default function HomePage() {
       </Container>
 
       <Container className="mt-16 flex flex-col gap-16">
-        {homeCategories.slice(0, 2).map((slug) => (
-          <Suspense key={slug} fallback={<CategorySkeleton />}>
-            <CategorySection slug={slug} />
-          </Suspense>
-        ))}
+        <Suspense fallback={<CategorySkeleton />}>
+          <HomeCategoryBlocks part="first" />
+        </Suspense>
       </Container>
 
       <div className="mt-20">
@@ -50,11 +62,9 @@ export default function HomePage() {
       </div>
 
       <Container className="mt-16 flex flex-col gap-16">
-        {homeCategories.slice(2).map((slug) => (
-          <Suspense key={slug} fallback={<CategorySkeleton />}>
-            <CategorySection slug={slug} />
-          </Suspense>
-        ))}
+        <Suspense fallback={<CategorySkeleton />}>
+          <HomeCategoryBlocks part="second" />
+        </Suspense>
       </Container>
 
       <div className="mt-20">

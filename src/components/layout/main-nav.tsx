@@ -2,26 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { siteConfig } from "@/config/site";
+import type { NavLink } from "@/lib/nav";
+import { safeDecode } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 
-export const navLinks = [
-  { href: "/", title: "خانه" },
-  ...siteConfig.categories.map((c) => ({
-    href: `/category/${c.slug}`,
-    title: c.title,
-  })),
-];
-
-export function MainNav({ className }: { className?: string }) {
-  const pathname = usePathname();
+export function MainNav({
+  links,
+  className,
+}: {
+  links: NavLink[];
+  className?: string;
+}) {
+  const pathname = safeDecode(usePathname());
 
   return (
-    <nav
-      aria-label="دسته‌بندی‌ها"
-      className={cn("flex items-center gap-1", className)}
-    >
-      {navLinks.map((link) => {
+    <nav aria-label="دسته‌بندی‌ها" className={cn("flex items-center gap-1", className)}>
+      {links.map((link) => {
         const active =
           link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
         return (

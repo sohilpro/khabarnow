@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { siteConfig } from "@/config/site";
 import { formatPersianDate } from "@/lib/persian";
 
 type Result = {
@@ -18,7 +17,13 @@ type Result = {
 
 type Status = "idle" | "loading" | "done" | "error";
 
-export function LiveSearch({ initialQuery }: { initialQuery: string }) {
+export function LiveSearch({
+  initialQuery,
+  categories,
+}: {
+  initialQuery: string;
+  categories: { slug: string; title: string }[];
+}) {
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<Result[]>([]);
   const [status, setStatus] = useState<Status>("idle");
@@ -33,9 +38,12 @@ export function LiveSearch({ initialQuery }: { initialQuery: string }) {
     const timer = setTimeout(async () => {
       setStatus("loading");
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
-          signal: controller.signal,
-        });
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(trimmed)}`,
+          {
+            signal: controller.signal,
+          },
+        );
         if (!res.ok) throw new Error("bad response");
         const data = (await res.json()) as { results: Result[] };
         setResults(data.results);
@@ -86,7 +94,7 @@ export function LiveSearch({ initialQuery }: { initialQuery: string }) {
               حداقل دو حرف بنویسید یا از موضوعات زیر شروع کنید:
             </p>
             <div className="flex flex-wrap gap-2">
-              {siteConfig.categories.map((c) => (
+              {categories.map((c) => (
                 <Link
                   key={c.slug}
                   href={`/category/${c.slug}`}
@@ -100,7 +108,9 @@ export function LiveSearch({ initialQuery }: { initialQuery: string }) {
         )}
 
         {active && status === "error" && (
-          <p className="text-sm text-destructive">جستجو با خطا روبه‌رو شد. دوباره تلاش کنید.</p>
+          <p className="text-sm text-destructive">
+            جستجو با خطا روبه‌رو شد. دوباره تلاش کنید.
+          </p>
         )}
 
         {active && status === "done" && results.length === 0 && (
@@ -113,10 +123,17 @@ export function LiveSearch({ initialQuery }: { initialQuery: string }) {
           <ul className="divide-y rounded-2xl border bg-card">
             {results.map((r) => (
               <li key={r.id}>
-                <Link href={`/news/${r.slug}`} className="block p-5 transition-colors hover:bg-accent/50">
+                <Link
+                  href={`/news/${r.slug}`}
+                  className="block p-5 transition-colors hover:bg-accent/50"
+                >
                   <span className="mb-1.5 flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="font-bold text-primary">{r.category.title}</span>
-                    {r.publishedAt && <span>{formatPersianDate(new Date(r.publishedAt))}</span>}
+                    <span className="font-bold text-primary">
+                      {r.category.title}
+                    </span>
+                    {r.publishedAt && (
+                      <span>{formatPersianDate(new Date(r.publishedAt))}</span>
+                    )}
                   </span>
                   <span className="block font-bold leading-8">{r.title}</span>
                   <span className="mt-1 line-clamp-1 block text-sm text-muted-foreground">

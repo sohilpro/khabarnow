@@ -5,6 +5,7 @@ import { Logo } from "@/components/shared/logo";
 import { PersianYear } from "@/components/shared/persian-date";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/site";
+import { getCategories } from "@/db/queries";
 
 const usefulLinks = [
   { href: "/about", title: "درباره ما" },
@@ -13,7 +14,8 @@ const usefulLinks = [
   { href: "/terms", title: "قوانین و مقررات" },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const categories = await getCategories();
   return (
     <footer className="mt-20 border-t bg-card/40">
       <Container className="grid gap-10 py-12 md:grid-cols-4">
@@ -43,7 +45,7 @@ export function SiteFooter() {
         <nav aria-label="دسته‌بندی‌ها">
           <h3 className="mb-4 text-sm font-bold">دسته‌بندی‌ها</h3>
           <ul className="space-y-2.5 text-sm text-muted-foreground">
-            {siteConfig.categories.map((c) => (
+            {categories.map((c) => (
               <li key={c.slug}>
                 <Link
                   href={`/category/${c.slug}`}

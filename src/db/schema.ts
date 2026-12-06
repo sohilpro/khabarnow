@@ -13,6 +13,9 @@ export const categories = sqliteTable("categories", {
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
   sortOrder: integer("sort_order").notNull().default(0),
+  showOnHome: integer("show_on_home", { mode: "boolean" })
+    .notNull()
+    .default(true),
 });
 
 export const authors = sqliteTable("authors", {

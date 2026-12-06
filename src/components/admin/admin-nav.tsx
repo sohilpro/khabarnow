@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FilePlus2, LayoutDashboard, Newspaper } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FilePlus2, FolderTree, LayoutDashboard, Mail, Newspaper, Settings } from "lucide-react";
 
 const items = [
   { href: "/admin", title: "داشبورد", icon: LayoutDashboard, exact: true },
   { href: "/admin/articles", title: "اخبار", icon: Newspaper, exact: false },
   { href: "/admin/articles/new", title: "خبر جدید", icon: FilePlus2, exact: true },
+  { href: "/admin/categories", title: "دسته‌بندی‌ها", icon: FolderTree, exact: false },
+  { href: "/admin/subscribers", title: "مشترکین", icon: Mail, exact: false },
+  { href: "/admin/settings", title: "تنظیمات", icon: Settings, exact: true },
 ];
 
 export function AdminNav() {

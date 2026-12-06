@@ -15,12 +15,13 @@ import {
 } from "@/components/ui/sheet";
 import { Logo } from "@/components/shared/logo";
 import { SearchForm } from "@/components/layout/search-form";
-import { navLinks } from "@/components/layout/main-nav";
+import type { NavLink } from "@/lib/nav";
+import { safeDecode } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 
-export function MobileMenu() {
+export function MobileMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = safeDecode(usePathname());
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -46,7 +47,7 @@ export function MobileMenu() {
         <SearchForm />
 
         <nav aria-label="منوی موبایل" className="flex flex-col gap-1">
-          {navLinks.map((link) => {
+          {links.map((link) => {
             const active =
               link.href === "/"
                 ? pathname === "/"
@@ -58,9 +59,7 @@ export function MobileMenu() {
                 onClick={() => setOpen(false)}
                 className={cn(
                   "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent",
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "text-foreground/80",
+                  active ? "bg-primary/10 text-primary" : "text-foreground/80",
                 )}
               >
                 {link.title}

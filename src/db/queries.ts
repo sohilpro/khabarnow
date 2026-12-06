@@ -247,3 +247,15 @@ export async function getAllPublishedSlugs() {
     .where(published)
     .limit(500);
 }
+
+export async function getHomeCategories(limit = 4) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("categories");
+  return db
+    .select()
+    .from(categories)
+    .where(eq(categories.showOnHome, true))
+    .orderBy(categories.sortOrder)
+    .limit(limit);
+}

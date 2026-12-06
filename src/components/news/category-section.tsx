@@ -1,25 +1,20 @@
 import { ArticleCard } from "@/components/news/article-card";
 import { SectionHeading } from "@/components/news/section-heading";
 import { Reveal } from "@/components/shared/reveal";
-import { siteConfig } from "@/config/site";
-import { getArticlesByCategory } from "@/db/queries";
+import { getArticlesByCategory, getCategoryBySlug } from "@/db/queries";
 
 export async function CategorySection({ slug }: { slug: string }) {
-  const category = siteConfig.categories.find((c) => c.slug === slug);
-  if (!category) return null;
-
-  const items = await getArticlesByCategory(slug, 4);
-  if (items.length === 0) return null;
+  const [category, items] = await Promise.all([
+    getCategoryBySlug(slug),
+    getArticlesByCategory(slug, 4),
+  ]);
+  if (!category || items.length === 0) return null;
 
   const [lead, ...rest] = items;
 
   return (
     <section aria-labelledby={`cat-${slug}`}>
-      <SectionHeading
-        id={`cat-${slug}`}
-        title={category.title}
-        href={`/category/${slug}`}
-      />
+      <SectionHeading id={`cat-${slug}`} title={category.title} href={`/category/${slug}`} />
       <div className="grid gap-6 lg:grid-cols-5">
         <Reveal className="lg:col-span-3">
           <ArticleCard

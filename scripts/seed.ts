@@ -29,12 +29,25 @@ function writeCovers() {
   fs.mkdirSync(dir, { recursive: true });
   for (const [slug, meta] of Object.entries(categoryMeta)) {
     for (const v of [1, 2, 3]) {
-      fs.writeFileSync(path.join(dir, `${slug}-${v}.svg`), coverSvg(meta.hue, v));
+      fs.writeFileSync(
+        path.join(dir, `${slug}-${v}.svg`),
+        coverSvg(meta.hue, v),
+      );
     }
   }
 }
 
 async function main() {
+  if (
+    process.env.NODE_ENV === "production" &&
+    !process.argv.includes("--force")
+  ) {
+    console.error(
+      "seed در حالت production همه داده‌ها را پاک می‌کند. برای اجرا --force بدهید.",
+    );
+    process.exit(1);
+  }
+
   await runMigrations();
   writeCovers();
 
@@ -55,10 +68,20 @@ async function main() {
         sortOrder: i,
       })),
     )
-    .returning({ id: s.categories.id, slug: s.categories.slug, title: s.categories.title });
+    .returning({
+      id: s.categories.id,
+      slug: s.categories.slug,
+      title: s.categories.title,
+    });
 
-  const authorRows = await db.insert(s.authors).values(authorsSeed).returning({ id: s.authors.id });
-  const tagRows = await db.insert(s.tags).values(tagsSeed).returning({ id: s.tags.id, slug: s.tags.slug });
+  const authorRows = await db
+    .insert(s.authors)
+    .values(authorsSeed)
+    .returning({ id: s.authors.id });
+  const tagRows = await db
+    .insert(s.tags)
+    .values(tagsSeed)
+    .returning({ id: s.tags.id, slug: s.tags.slug });
 
   const categoryBySlug = new Map(categoryRows.map((c) => [c.slug, c]));
   const tagIdBySlug = new Map(tagRows.map((t) => [t.slug, t.id]));
@@ -92,9 +115,11 @@ async function main() {
       })
       .returning({ id: s.articles.id });
 
-    await db.insert(s.articleTags).values(
-      a.tags.map((t) => ({ articleId: row.id, tagId: tagIdBySlug.get(t)! })),
-    );
+    await db
+      .insert(s.articleTags)
+      .values(
+        a.tags.map((t) => ({ articleId: row.id, tagId: tagIdBySlug.get(t)! })),
+      );
   }
 
   const email = process.env.SEED_ADMIN_EMAIL ?? "admin@khabarnow.local";

@@ -1,6 +1,6 @@
 import { and, count, desc, eq, like, sql } from "drizzle-orm";
 import { db } from "./index";
-import { articleTags, articles, authors, categories, subscribers, tags } from "./schema";
+import { admins, articleTags, articles, authors, categories, subscribers, tags } from "./schema";
 import { normalizePersian } from "../lib/persian";
 
 export async function getDashboardData() {
@@ -133,4 +133,62 @@ export async function getFormOptions() {
     db.select({ id: authors.id, name: authors.name }).from(authors).orderBy(authors.name),
   ]);
   return { categories: cats, authors: auths };
+}
+
+export async function listAdminCategories() {
+  return db
+    .select({
+      id: categories.id,
+      slug: categories.slug,
+      title: categories.title,
+      description: categories.description,
+      showOnHome: categories.showOnHome,
+      count: count(articles.id),
+    })
+    .from(categories)
+    .leftJoin(articles, eq(articles.categoryId, categories.id))
+    .groupBy(categories.id)
+    .orderBy(categories.sortOrder, categories.id);
+}
+
+export async function getAdminCategory(id: number) {
+  const [row] = await db.select().from(categories).where(eq(categories.id, id)).limit(1);
+  return row ?? null;
+}
+
+export async function listSubscribers({
+  q,
+  page,
+  pageSize = 30,
+}: {
+  q?: string;
+  page: number;
+  pageSize?: number;
+}) {
+  const nq = (q ?? "").trim().toLowerCase().replace(/[%_\\]/g, "");
+  const where = nq ? like(subscribers.email, `%${nq}%`) : undefined;
+
+  const rows = await db
+    .select()
+    .from(subscribers)
+    .where(where)
+    .orderBy(desc(subscribers.createdAt), desc(subscribers.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const [t] = await db.select({ value: count() }).from(subscribers).where(where);
+  return { rows, total: t?.value ?? 0, pageSize };
+}
+
+export async function getAllSubscribers() {
+  return db.select().from(subscribers).orderBy(desc(subscribers.createdAt));
+}
+
+export async function getAdminAccount(id: number) {
+  const [row] = await db
+    .select({ id: admins.id, email: admins.email, name: admins.name })
+    .from(admins)
+    .where(eq(admins.id, id))
+    .limit(1);
+  return row ?? null;
 }

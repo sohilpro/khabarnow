@@ -9,8 +9,11 @@ import { MainNav } from "@/components/layout/main-nav";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { SearchForm } from "@/components/layout/search-form";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { getCategories } from "@/db/queries";
+import { buildNavLinks } from "@/lib/nav";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const links = buildNavLinks(await getCategories());
   return (
     <header>
       <div className="hidden border-b bg-muted/40 text-xs text-muted-foreground md:block">
@@ -37,11 +40,11 @@ export function SiteHeader() {
 
       <div className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
         <Container className="flex h-16 items-center gap-3">
-          <MobileMenu />
+          <MobileMenu links={links} />
           <Logo />
 
           <Suspense fallback={<div className="hidden h-9 flex-1 lg:block" />}>
-            <MainNav className="ms-4 hidden flex-1 lg:flex" />
+            <MainNav links={links} className="ms-4 hidden flex-1 g:flex" />
           </Suspense>
 
           <div className="ms-auto flex items-center gap-1 lg:ms-0">
