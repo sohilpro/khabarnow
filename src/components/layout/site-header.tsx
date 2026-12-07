@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Rss, Search } from "lucide-react";
+import { Menu, Rss, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/shared/container";
 import { Logo } from "@/components/shared/logo";
@@ -41,7 +41,21 @@ export async function SiteHeader() {
 
       <div className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
         <Container className="flex h-16 items-center gap-3">
-          <MobileMenu links={links} />
+          <Suspense
+            fallback={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden"
+                aria-label="باز کردن منو"
+                disabled
+              >
+                <Menu className="size-5" />
+              </Button>
+            }
+          >
+            <MobileMenu links={links} />
+          </Suspense>
           <Logo />
 
           <Suspense fallback={<div className="hidden h-9 flex-1 lg:block" />}>

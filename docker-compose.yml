@@ -1,0 +1,23 @@
+services:
+  web:
+    image: ${KN_IMAGE:-khabarnow:latest}
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-node:22-alpine}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+        SITE_URL: ${SITE_URL:-http://localhost:3000}
+    container_name: khabarnow
+    restart: unless-stopped
+    ports:
+      - "${BIND:-127.0.0.1}:${HOST_PORT:-3000}:3000"
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET را در فایل .env تنظیم کنید}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-مدیر سایت}
+    volumes:
+      - kn_data:/app/data
+
+volumes:
+  kn_data:

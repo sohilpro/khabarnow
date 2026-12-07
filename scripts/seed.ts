@@ -131,8 +131,18 @@ async function main() {
     passwordHash: await bcrypt.hash(password, 10),
   });
 
+  await db.$client.execute("PRAGMA wal_checkpoint(TRUNCATE)");
   console.log(`✔ seeded ${articlesSeed.length} articles`);
-  console.log(`✔ admin: ${email}`);
+  if (process.env.SEED_SKIP_ADMIN !== "1") {
+    const email = process.env.SEED_ADMIN_EMAIL ?? "admin@khabarnow.local";
+    const password = process.env.SEED_ADMIN_PASSWORD ?? "Admin@12345";
+    await db.insert(s.admins).values({
+      email,
+      name: "مدیر سایت",
+      passwordHash: await bcrypt.hash(password, 10),
+    });
+    console.log(`✔ admin: ${email}`);
+  }
   process.exit(0);
 }
 

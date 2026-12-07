@@ -9,7 +9,9 @@ const url = process.env.DATABASE_URL ?? "file:./data/khabarnow.db";
 function createDb() {
   if (url.startsWith("file:")) {
     const file = url.slice("file:".length);
-    fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+    fs.mkdirSync(path.dirname(path.resolve(/*turbopackIgnore: true*/ file)), {
+      recursive: true,
+    });
   }
   const client = createClient({ url });
   return drizzle({ client, schema });

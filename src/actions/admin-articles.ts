@@ -52,7 +52,7 @@ export async function saveArticleAction(
   const authorId = Number(formData.get("authorId"));
   const coverImage = text(formData, "coverImage");
   const coverAlt = text(formData, "coverAlt");
-  const status =
+  const status: "draft" | "published" =
     text(formData, "status") === "published" ? "published" : "draft";
   const isFeatured = formData.get("isFeatured") === "on";
   const isBreaking = formData.get("isBreaking") === "on";

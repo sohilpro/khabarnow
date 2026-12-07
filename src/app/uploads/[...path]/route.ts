@@ -15,7 +15,7 @@ export async function GET(
   { params }: { params: Promise<{ path: string[] }> },
 ) {
   const { path: parts } = await params;
-  const target = path.resolve(UPLOAD_ROOT, ...parts);
+  const target = path.resolve(/*turbopackIgnore: true*/ UPLOAD_ROOT, ...parts);
   const type = TYPES[path.extname(target).toLowerCase()];
 
   if (!type || !target.startsWith(UPLOAD_ROOT + path.sep)) {
@@ -23,7 +23,7 @@ export async function GET(
   }
 
   try {
-    const data = await fs.readFile(target);
+    const data = await fs.readFile(/*turbopackIgnore: true*/ target);
     return new Response(new Uint8Array(data), {
       headers: {
         "Content-Type": type,
